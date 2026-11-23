@@ -16,6 +16,7 @@
 <link rel="canonical" href="https://8wavesrl.github.io/Copy8/">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/copy8-icon.png">
+<link rel="preload" href="assets/fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script>document.documentElement.classList.add("js")</script>
 <script src="assets/demo.js" defer></script>
@@ -63,13 +64,13 @@
 
       <!-- Ogni versione: aggiorna i due link e il numero qui sotto (vedi "Sito" nel README). -->
       <div class="downloads">
-        <a class="btn btn-primary" href="https://github.com/8wavesrl/Copy8/releases/download/v1.3.0/Copy8-1.3.0-apple-silicon.dmg">
-          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-          <span class="btn-text"><span>Scarica per chip Apple</span><small>Mac con M1 e successivi</small></span>
+        <a class="download" href="https://github.com/8wavesrl/Copy8/releases/download/v1.3.0/Copy8-1.3.0-apple-silicon.dmg">
+          <span class="download-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+          <span class="download-text"><strong>Scarica per chip Apple</strong><small>Mac con M1 e successivi</small></span>
         </a>
-        <a class="btn btn-secondary" href="https://github.com/8wavesrl/Copy8/releases/download/v1.3.0/Copy8-1.3.0-intel.dmg">
-          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
-          <span class="btn-text"><span>Scarica per Intel</span><small>Mac con processore Intel</small></span>
+        <a class="download" href="https://github.com/8wavesrl/Copy8/releases/download/v1.3.0/Copy8-1.3.0-intel.dmg">
+          <span class="download-icon"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+          <span class="download-text"><strong>Scarica per Intel</strong><small>Mac con processore Intel</small></span>
         </a>
       </div>
       <p class="download-meta">Versione 1.3.0 · macOS 14 o successivo · Firmata da 8 wave srl e autenticata da Apple</p>
@@ -237,9 +238,16 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap footer-inner">
-    <span class="made-by"><span class="wave-logo" role="img" aria-label="8 wave"></span>Sviluppata da 8 wave srl</span>
-    <a class="footer-link" href="https://github.com/8wavesrl/Copy8">Codice su GitHub</a>
+  <div class="wrap">
+    <div class="footer-inner">
+      <span class="made-by"><span class="wave-logo" role="img" aria-label="8 wave"></span>Sviluppata da 8 wave srl</span>
+      <nav class="footer-links" aria-label="Collegamenti">
+        <a href="https://github.com/8wavesrl/Copy8">Codice su GitHub</a>
+        <a href="https://github.com/8wavesrl/Copy8/blob/main/LICENSE">Licenza MIT</a>
+        <a href="https://www.8wave.it/">8wave.it</a>
+      </nav>
+    </div>
+    <p class="legal">© 8 wave S.r.l. · Viale dell’Industria 22, 37135 Verona · C.F. e P.IVA 05004510239</p>
   </div>
 </footer>
 

@@ -231,16 +231,18 @@ Poi, per ogni versione:
 
 Il sito, [8wavesrl.github.io/Copy8](https://8wavesrl.github.io/Copy8/), è la cartella `docs/`, pubblicata da
 GitHub Pages a ogni push su `main`: `index.html`, con stile, immagini e finestra di prova in `docs/assets/`.
-Non usa librerie né caratteri esterni e i percorsi sono relativi. Per vederlo in locale:
+Dalle pagine prodotto di 8 wave prende il carattere Inter e i titoli marcati. Inter è in `docs/assets/fonts/`
+con la sua licenza (SIL Open Font License), così la pagina non carica niente da Google o da altri servizi. Non
+usa librerie e i percorsi sono relativi. Per vederlo in locale:
 
 ```bash
 python3 -m http.server -d docs 8000   # poi apri http://localhost:8000
 ```
 
 Il viola è quello di [8wave.it](https://www.8wave.it/), lo stesso del colore di serie dell'app
-(`Accent.eightWave` in `Theme.swift`): #9365FF, con #7E56DA al passaggio del mouse. Gli altri colori e le
-misure della finestra di prova vengono da `Theme.swift` e `PanelView.swift`: se cambiano lì, vanno riportati in
-`docs/assets/site.css`. Se cambia l'icona, dopo una compilazione copia `build/AppIcon.iconset/icon_256x256@2x.png`
+(`Accent.eightWave` in `Theme.swift`): #9365FF, con #7E56DA al passaggio del mouse e per il testo. La finestra
+di prova invece copia l'app, con il carattere di sistema: i suoi colori e le sue misure vengono da `Theme.swift`
+e `PanelView.swift`, e se cambiano lì vanno riportati in `docs/assets/site.css`. Se cambia l'icona, dopo una compilazione copia `build/AppIcon.iconset/icon_256x256@2x.png`
 in `docs/assets/copy8-icon.png` e `icon_32x32@2x.png` in `docs/assets/favicon.png`. Le schermate di questo
 README sono in `.github/assets/`.
 
