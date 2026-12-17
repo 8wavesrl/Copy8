@@ -11,6 +11,7 @@ protocol PanelActions: AnyObject {
     /// Con `keepOpen` (⇧ premuto) la finestra resta aperta dopo l'incolla.
     func choose(_ item: ClipItem, chaining: Bool, keepOpen: Bool)
     func toggleQueue(_ item: ClipItem)
+    func toggleKeepOpen()
     func openSettings()
     func openTutorial()
     func focusSearch()
@@ -65,6 +66,9 @@ final class PanelModel {
     private(set) var pinnedCount = 0
     /// Coda degli elementi da incollare insieme, nell'ordine in cui sono stati scelti con ⌘.
     var queue: [Int64] = []
+    /// Finestra tenuta aperta: resta sullo schermo finché non la chiudi, si sposta trascinandola e un clic
+    /// su una riga incolla senza chiuderla. Torna spenta a ogni chiusura.
+    var keepsOpen = false
     /// Id della riga da rendere visibile; -1 significa "torna in cima".
     private(set) var scrollTarget: Int64 = -1
     private(set) var scrollTick = 0

@@ -207,5 +207,7 @@ enum PanelMetrics {
     static let narrowWidth: CGFloat = 520
     static let height: CGFloat = 540
     static let listWidth: CGFloat = 340
+    /// Campo di ricerca con la finestra tenuta aperta: entra il testo segnaposto, il resto serve per trascinare.
+    static let keptOpenSearchWidth: CGFloat = 300
     static let radius: CGFloat = 18
 }

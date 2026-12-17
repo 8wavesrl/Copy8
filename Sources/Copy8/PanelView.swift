@@ -29,6 +29,8 @@ struct PanelView: View {
                height: PanelMetrics.height)
         .foregroundStyle(Palette.text)
         .modifier(GlassHalo(amount: glossAmount))
+        // Tenuta aperta, la finestra si trascina dalle parti vuote fuori dall'elenco: intestazione e barra in basso.
+        .background { if model.keepsOpen { WindowDragArea() } }
         .background(ModalBackground(glass: settings.glass, intensity: settings.glassIntensity, radius: PanelMetrics.radius))
         .clipShape(RoundedRectangle(cornerRadius: PanelMetrics.radius, style: .continuous))
         .overlay(WaterGloss(radius: PanelMetrics.radius, amount: glossAmount))
@@ -46,7 +48,12 @@ struct PanelView: View {
                 .accessibilityHidden(true)
             SearchField(text: $model.query, onCreate: onSearchField)
                 .frame(height: 26)
+                // Tenuta aperta, il campo è largo quanto il suo testo: il resto dell'intestazione serve per trascinare.
+                .frame(maxWidth: model.keepsOpen ? PanelMetrics.keptOpenSearchWidth : .infinity)
                 .padding(.leading, 4)
+            if model.keepsOpen {
+                Spacer(minLength: 8)
+            }
             if !model.query.isEmpty {
                 Text(resultCount)
                     .font(.system(size: 12))
@@ -57,6 +64,9 @@ struct PanelView: View {
                     model.query = ""
                     model.actions?.focusSearch()
                 }
+            }
+            KeepOpenButton(isOn: model.keepsOpen) {
+                model.actions?.toggleKeepOpen()
             }
             IconButton(symbol: "slider.horizontal.3", side: 32, label: "Impostazioni") {
                 model.actions?.openSettings()
@@ -140,6 +150,8 @@ struct PanelView: View {
                         // Con ⌘ la riga entra nella coda; senza, si incolla (la coda più questa riga).
                         // Con ⇧ la finestra resta aperta, per incollare altre righe una dopo l'altra.
                         let flags = NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+                        // Tenuta aperta, la riga appena incollata resta evidenziata: si vede cosa è andato nel campo.
+                        if model.keepsOpen { model.selection = row.index }
                         model.actions?.choose(row.item, chaining: flags.contains(.command),
                                               keepOpen: flags.contains(.shift))
                     }
@@ -208,13 +220,16 @@ struct PanelView: View {
 
     private func footerContent(credits: Bool) -> some View {
         HStack(spacing: 16) {
-            Text(model.queue.isEmpty ? footerSummary : PanelText.queue(model.queue.count))
+            Text(footerText)
                 .monospacedDigit()
                 .lineLimit(1)
                 .foregroundStyle(model.queue.isEmpty ? Palette.text2 : Palette.text)
             Spacer(minLength: 8)
             HStack(spacing: 16) {
-                if model.queue.isEmpty {
+                if model.queue.isEmpty, model.keepsOpen {
+                    // Senza tastiera i tasti della finestra non servono: si chiude con la scorciatoia.
+                    KeyHint(keys: settings.hotKey.symbols, label: "Chiudi")
+                } else if model.queue.isEmpty {
                     KeyHint(keys: ["↩"], label: settings.pasteDirectly ? "Incolla" : "Copia")
                     if settings.showPreview {
                         KeyHint(keys: ["⌘", "P"], label: model.selectedItem?.pinned == true ? "Togli" : "Fissa")
@@ -237,6 +252,12 @@ struct PanelView: View {
         }
     }
 
+    private var footerText: String {
+        if !model.queue.isEmpty { return PanelText.queue(model.queue.count) }
+        if model.keepsOpen { return PanelText.keptOpen(pasting: settings.pasteDirectly) }
+        return footerSummary
+    }
+
     private var footerSummary: String {
         guard model.terms.isEmpty else {
             return PanelText.results(model.results.count, days: settings.days)
@@ -257,6 +278,10 @@ enum PanelText {
 
     static func queue(_ count: Int) -> String {
         "\(count) in coda · un clic senza ⌘ aggiunge l’ultimo e incolla tutto"
+    }
+
+    static func keptOpen(pasting: Bool) -> String {
+        "Clic su una riga per \(pasting ? "incollarla" : "copiarla") · trascina la finestra dove vuoi"
     }
 
     static func resultCount(_ count: Int) -> String {
@@ -644,6 +669,58 @@ struct IconButton: View {
         .buttonStyle(.plain)
         .help(label)
         .accessibilityLabel(label)
+    }
+}
+
+/// Tiene aperta la finestra: resta sullo schermo, si trascina dove vuoi e un clic su una riga incolla senza chiuderla.
+struct KeepOpenButton: View {
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isOn ? "pin.fill" : "pin")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(isOn ? Palette.accentText : Palette.text2)
+                .frame(width: 32, height: 32)
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(isOn ? Palette.accent.opacity(0.16) : Color.clear)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(isOn ? "Non tenerla più aperta: torna a chiudersi da sola"
+                   : "Tieni aperta: trascinala dove vuoi e incolla con un clic sulle righe")
+        .accessibilityLabel("Tieni aperta la finestra")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Zona vuota da cui si trascina la finestra tenuta aperta. Sta sotto il contenuto: righe, campo di ricerca e
+/// pulsanti ricevono i loro clic come sempre.
+struct WindowDragArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> DragView { DragView() }
+    func updateNSView(_ view: DragView, context: Context) {}
+
+    final class DragView: NSView {
+        override var mouseDownCanMoveWindow: Bool { true }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            window?.performDrag(with: event)
+        }
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            addTrackingArea(NSTrackingArea(rect: .zero, options: [.cursorUpdate, .activeAlways, .inVisibleRect],
+                                           owner: self))
+        }
+
+        override func cursorUpdate(with event: NSEvent) {
+            NSCursor.openHand.set()
+        }
     }
 }
 

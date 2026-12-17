@@ -42,6 +42,8 @@ sviluppata con ❤️ da
 - **Ricerca full text**: ignora maiuscole e accenti e cerca anche nel nome dell'app da cui hai copiato.
 - **Incolla dove stavi scrivendo**: con ↩ o con il numero della riga, da 1 a 9.
 - **Più elementi insieme**: con ⌘ clic metti in coda più righe e le incolli in un colpo solo, nell'ordine scelto.
+- **Finestra tenuta aperta**: con la puntina in alto resta sullo schermo, la sposti dove vuoi e incolli con un clic
+  sulle righe, campo dopo campo.
 - **Elementi fissati**: quello che ti serve sempre resta in cima e non scade mai.
 - **Riconosce ogni tipo di copia**: testo, testo formattato, link, codice, colori, immagini e file.
 - **Rispetta le password**: salta quello che i password manager marcano come riservato.
@@ -120,6 +122,24 @@ poi clic sulla 8, incolla 1, 6, 3, 8.
 - Se gli elementi sono tutti testo vengono incollati come un testo solo, una riga per elemento e senza
   formattazione. Se ci sono immagini o file ogni elemento resta separato negli appunti, e dipende dall'app
   di destinazione se li incolla tutti o solo il primo.
+
+### Tenere aperta la finestra
+
+Per compilare un modulo con più valori, per esempio username, password e codice azienda in una pagina di accesso,
+fai clic sulla puntina in alto a destra, accanto alle impostazioni: la puntina si colora e la finestra resta aperta
+finché non la chiudi.
+
+- Trascinala dove non copre il modulo, prendendola da una parte vuota: l'intestazione accanto alla puntina o la
+  barra in basso.
+- Fai clic nel campo da compilare, poi sulla riga da incollare: Copy8 la incolla e resta aperta. La tastiera
+  resta all'app in cui scrivi, quindi con Tab passi al campo dopo. La riga incollata resta evidenziata.
+- Mentre è aperta l'elenco non si riordina: gli elementi incollati tornano in cima quando la chiudi. Le nuove copie
+  compaiono in cima come sempre.
+- Per cercare fai clic nel campo di ricerca; da lì funzionano anche ↑ ↓, ↩ e i numeri.
+- Si chiude con la scorciatoia (⌥V), o con esc dopo un clic nella finestra. Se togli la puntina torna come
+  sempre: si chiude appena fai clic altrove. Alla prossima apertura la puntina è di nuovo spenta.
+
+Serve il permesso Accessibilità: senza, il clic copia la riga negli appunti e basta premere ⌘V.
 
 ### Elementi fissati
 

@@ -9,6 +9,12 @@ final class ClipPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
+/// Accetta anche il clic che arriva quando la finestra non ha la tastiera, come succede quando è tenuta aperta:
+/// senza, il primo clic su una riga andrebbe perso.
+final class PanelHostingView<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate, PanelActions {
     let model: PanelModel
@@ -59,7 +65,7 @@ final class PanelController: NSObject, NSWindowDelegate, PanelActions {
         let root = PanelView(model: model, settings: settings, history: history) { [weak self] field in
             self?.searchField = field
         }
-        let host = NSHostingView(rootView: root)
+        let host = PanelHostingView(rootView: root)
         host.sizingOptions = []
         host.wantsLayer = true
         host.layer?.cornerRadius = PanelMetrics.radius
@@ -123,6 +129,7 @@ final class PanelController: NSObject, NSWindowDelegate, PanelActions {
     func hide(animated: Bool = true) {
         guard isShown else { return }
         isShown = false
+        setKeepsOpen(false)
         if !model.queue.isEmpty { model.queue = [] }
         for item in pendingTouches { history.touch(item) }
         pendingTouches = []
@@ -187,7 +194,26 @@ final class PanelController: NSObject, NSWindowDelegate, PanelActions {
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        if !steppingAside { hide() }
+        if !steppingAside, !model.keepsOpen { hide() }
+    }
+
+    // MARK: Tenuta aperta
+
+    func toggleKeepOpen() {
+        setKeepsOpen(!model.keepsOpen)
+    }
+
+    private func setKeepsOpen(_ on: Bool) {
+        guard model.keepsOpen != on else { return }
+        model.keepsOpen = on
+        // Tenuta aperta, la finestra prende la tastiera solo con un clic nel campo di ricerca: un clic su una riga
+        // lascia la tastiera all'app in cui stai scrivendo, che così riceve l'incolla.
+        panel.becomesKeyOnlyIfNeeded = on
+        if !on, isShown {
+            // Di nuovo come sempre: prende la tastiera e si chiude appena fai clic altrove.
+            panel.makeKeyAndOrderFront(nil)
+            focusSearch()
+        }
     }
 
     // MARK: Azioni
@@ -219,8 +245,9 @@ final class PanelController: NSObject, NSWindowDelegate, PanelActions {
         }
     }
 
-    /// Mette gli elementi negli appunti e li incolla nell'app attiva. Con `keepOpen` la finestra resta aperta
-    /// per incollarne altri, ma solo se Copy8 può incollare da sé: se serve il tuo ⌘V, si chiude come sempre.
+    /// Mette gli elementi negli appunti e li incolla nell'app attiva. Con `keepOpen` (⇧ clic) la finestra resta
+    /// aperta per incollarne altri, ma solo se Copy8 può incollare da sé: se serve il tuo ⌘V, si chiude come sempre.
+    /// Tenuta aperta invece non si chiude mai: senza incolla diretto l'elemento resta negli appunti per il tuo ⌘V.
     private func paste(_ items: [ClipItem], plain: Bool, keepOpen: Bool) {
         guard let first = items.first else { return }
         let screen = panel.screen
@@ -229,35 +256,58 @@ final class PanelController: NSObject, NSWindowDelegate, PanelActions {
             : Paster.write(items, history: history)
         let pasted = items.count > 1 ? "Incollati \(items.count) elementi in ordine"
             : plain ? "Incollato come testo semplice" : "Incollato nell’app attiva"
-        if keepOpen, isShown, settings.pasteDirectly, Paster.isTrusted {
+        let copied = items.count > 1 ? "Copiati \(items.count) elementi: premi ⌘V per incollare"
+            : "Copiato: premi ⌘V per incollare"
+        let canPaste = settings.pasteDirectly && Paster.isTrusted
+        if isShown, model.keepsOpen || (keepOpen && canPaste) {
             model.queue = []
             pendingTouches += items
-            pasteBehindPanel()
-            toast.show(pasted, on: screen)
+            stepAside(thenPaste: canPaste)
+            if canPaste {
+                toast.show(pasted, on: screen)
+            } else {
+                askForTrustOnce()
+                toast.show(copied, on: screen)
+            }
             return
         }
         hide(animated: false)
         for item in items { history.touch(item) }
-        deliver(pasted: pasted,
-                copied: items.count > 1 ? "Copiati \(items.count) elementi: premi ⌘V per incollare"
-                                        : "Copiato: premi ⌘V per incollare",
-                on: screen)
+        deliver(pasted: pasted, copied: copied, on: screen)
     }
 
-    /// ⌘V arriva alla finestra che ha la tastiera, quindi per incollare nell'app sotto la finestra
-    /// si toglie di mezzo per un attimo e poi torna com'era: stessa ricerca, stessa selezione.
-    private func pasteBehindPanel() {
+    /// ⌘V arriva alla finestra che ha la tastiera. Se ce l'ha Copy8, per incollare nell'app sotto la finestra
+    /// si toglie di mezzo per un attimo e poi torna com'era: stessa ricerca, stessa selezione. Tenuta aperta,
+    /// torna senza riprendersi la tastiera, che resta all'app in cui hai incollato: per esempio con Tab passi al
+    /// campo dopo. Con `thenPaste` falso restituisce solo la tastiera, per il tuo ⌘V.
+    private func stepAside(thenPaste: Bool) {
+        if model.keepsOpen, !panel.isKeyWindow {
+            // La tastiera è già dell'app sotto: basta il ⌘V, senza far sparire la finestra.
+            if thenPaste { DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Paster.sendPaste() } }
+            return
+        }
         steppingAside = true
         panel.orderOut(nil)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Paster.sendPaste() }
+        if thenPaste { DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Paster.sendPaste() } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.steppingAside = false
                 // Se nel frattempo è stata chiusa (per esempio con la scorciatoia) resta chiusa.
-                if self.isShown { self.panel.makeKeyAndOrderFront(nil) }
+                guard self.isShown else { return }
+                if self.model.keepsOpen {
+                    self.panel.orderFrontRegardless()
+                } else {
+                    self.panel.makeKeyAndOrderFront(nil)
+                }
             }
         }
+    }
+
+    private func askForTrustOnce() {
+        guard settings.pasteDirectly, !Paster.isTrusted, !askedForTrust else { return }
+        askedForTrust = true
+        Paster.requestTrust()
     }
 
     /// Dopo aver scritto negli appunti: incolla nell'app attiva se può, altrimenti avvisa che è solo copiato.
@@ -270,10 +320,7 @@ final class PanelController: NSObject, NSWindowDelegate, PanelActions {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { Paster.sendPaste() }
             toast.show(pasted, on: screen)
         } else {
-            if !askedForTrust {
-                askedForTrust = true
-                Paster.requestTrust()
-            }
+            askForTrustOnce()
             toast.show(copied, on: screen)
         }
     }
@@ -281,8 +328,14 @@ final class PanelController: NSObject, NSWindowDelegate, PanelActions {
     func copy(_ item: ClipItem) {
         let screen = panel.screen
         watcher.ignoredChangeCount = Paster.write(item, plain: false, history: history)
-        history.touch(item)
-        hide(animated: false)
+        if isShown, model.keepsOpen {
+            // Resta aperta e restituisce la tastiera all'app, per il tuo ⌘V.
+            pendingTouches.append(item)
+            stepAside(thenPaste: false)
+        } else {
+            history.touch(item)
+            hide(animated: false)
+        }
         toast.show("Copiato negli appunti", on: screen)
     }
 
