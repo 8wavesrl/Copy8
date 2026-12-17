@@ -35,8 +35,11 @@
   const note = demo.querySelector("[data-note]");
   const toast = demo.querySelector("[data-toast]");
   const toastText = demo.querySelector("[data-toast-text]");
+  const panel = demo.querySelector(".panel");
+  const keepButton = demo.querySelector("[data-keep]");
 
   let query = "";
+  let keptOpen = false;
   let terms = [];
   let results = [];
   let selectedId = null;
@@ -209,7 +212,9 @@
 
     count.hidden = clearButton.hidden = query === "";
     count.textContent = resultCount(results.length);
-    summary.textContent = terms.length
+    summary.textContent = keptOpen
+      ? "Clic su una riga per incollarla · trascina la finestra dove vuoi"
+      : terms.length
       ? `${resultCount(results.length)} · ultimi ${DAYS} giorni`
       : [`Ultimi ${DAYS} giorni`, plural(others.length, "elemento", "elementi"),
          pinned.length ? plural(pinned.length, "fissato", "fissati") : ""].filter(Boolean).join(" · ");
@@ -378,6 +383,17 @@
       const item = selected();
       if (item) togglePin(item);
     }
+  });
+
+  // Tieni aperta, come la puntina nell'intestazione dell'app: cambia l'aspetto e la barra in basso.
+  keepButton.addEventListener("click", () => {
+    keptOpen = !keptOpen;
+    panel.classList.toggle("is-kept-open", keptOpen);
+    keepButton.setAttribute("aria-pressed", String(keptOpen));
+    keepButton.title = keptOpen ? "Non tenerla più aperta: torna a chiudersi da sola"
+                                : "Tieni aperta: trascinala dove vuoi e incolla con un clic sulle righe";
+    keepButton.querySelector("use").setAttribute("href", keptOpen ? "#i-pin-fill" : "#i-pin");
+    render();
   });
 
   clearButton.addEventListener("click", () => {

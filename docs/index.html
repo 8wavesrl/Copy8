@@ -100,6 +100,11 @@
             <button class="icon-button clear" type="button" data-clear hidden aria-label="Cancella ricerca">
               <svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg>
             </button>
+            <button class="icon-button keep" type="button" data-keep aria-pressed="false"
+                    aria-label="Tieni aperta la finestra"
+                    title="Tieni aperta: trascinala dove vuoi e incolla con un clic sulle righe">
+              <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+            </button>
             <span class="icon-button settings" aria-hidden="true">
               <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>
             </span>
@@ -115,6 +120,7 @@
               <span class="hint hint-pin"><kbd>⌘</kbd><kbd>P</kbd><span data-pin-label>Fissa</span></span>
               <span class="hint hint-plain"><kbd>⌥</kbd><kbd>↩</kbd>Testo semplice</span>
               <span class="hint hint-close"><kbd>esc</kbd>Chiudi</span>
+              <span class="hint hint-kept"><kbd>⌥</kbd><kbd>V</kbd>Chiudi</span>
             </span>
             <span class="credits">Sviluppata da 8 wave</span>
           </div>
@@ -125,7 +131,7 @@
           <span data-toast-text></span>
         </div>
       </div>
-      <p class="stage-caption">Prova la finestra: scrivi per cercare, scegli una riga con il mouse o con ↑ ↓, poi premi ↩ o il suo numero. I contenuti sono di esempio.</p>
+      <p class="stage-caption">Prova la finestra: scrivi per cercare, scegli una riga con il mouse o con ↑ ↓, poi premi ↩ o il suo numero. La puntina in alto la tiene aperta. I contenuti sono di esempio.</p>
     </div>
   </section>
 
@@ -169,6 +175,13 @@
           </div>
           <h3>Riconosce quello che copi</h3>
           <p>Testo, link, codice, colori, immagini e file, ognuno con la sua anteprima. Il testo formattato si incolla così com’era.</p>
+        </li>
+        <li class="feature feature-wide">
+          <div class="feature-visual"><span class="keep-badge"><svg class="icon" aria-hidden="true"><use href="#i-pin-fill"/></svg></span></div>
+          <div>
+            <h3>Tienila aperta mentre compili un modulo</h3>
+            <p>Con la puntina in alto la finestra resta sullo schermo: spostala accanto alla pagina e incolla username, password e codice con un clic sulle righe, un campo dopo l’altro. La tastiera resta alla pagina, quindi con Tab passi al campo successivo.</p>
+          </div>
         </li>
       </ul>
 

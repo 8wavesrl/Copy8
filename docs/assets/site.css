@@ -215,6 +215,17 @@ html:not(.js) .stage, html:not(.js) .stage-caption { display: none; }
 .icon-button .icon { width: 18px; height: 18px; stroke-width: 1.6; }
 .icon-button.clear { width: 28px; height: 28px; cursor: pointer; }
 .icon-button.clear:hover { color: var(--text); }
+/* Tieni aperta (KeepOpenButton in PanelView.swift): accesa, puntina piena su un fondo del colore scelto al 16%. */
+.icon-button.keep { border-radius: 8px; cursor: pointer; }
+.icon-button.keep .icon { width: 16px; height: 16px; }
+.icon-button.keep:hover { color: var(--text); }
+.icon-button.keep[aria-pressed="true"] { background: rgba(147, 101, 255, 0.16); color: var(--accent-text); }
+.icon-button.keep:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Tenuta aperta, il campo è largo quanto il testo segnaposto (PanelMetrics.keptOpenSearchWidth). */
+.panel.is-kept-open .search { flex: 0 1 300px; }
+.panel.is-kept-open .keep { margin-left: auto; }
+.hint-kept, .panel.is-kept-open .hint { display: none; }
+.panel.is-kept-open .hint-kept { display: inline-flex; }
 [hidden] { display: none !important; }
 
 .panel-body { display: flex; flex: 1; min-height: 0; }
@@ -344,6 +355,14 @@ mark { background: var(--highlight); color: inherit; border-radius: 2px; }
   background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
 }
 .feature .type-icon .icon { width: 16px; height: 16px; }
+.feature-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 22px; }
+.feature-wide .feature-visual { margin-bottom: 0; flex: none; }
+.feature-wide h3 { margin-bottom: 6px; }
+.keep-badge {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: rgba(147, 101, 255, 0.16); color: var(--accent-text);
+}
+.keep-badge .icon { width: 20px; height: 20px; }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 48px; margin-top: 56px; }
 .pair-item { display: flex; gap: 16px; align-items: flex-start; }
